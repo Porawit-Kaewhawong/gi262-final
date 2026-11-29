@@ -128,7 +128,7 @@ public class ShopUI : MonoBehaviour
         }
         else if (lower.Contains("speed"))
         {
-            player.ApplyStatusEffect(new StatEffect("Speed Boost", 12f, 1.35f, false));
+            player.ApplyStatusEffect(new OldSpeed("Speed Boost", 12f, 1.35f, false));
         }
         else if (lower.Contains("poison") || lower.Contains("dot"))
         {

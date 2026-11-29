@@ -2,19 +2,19 @@ using System;
 using UnityEngine;
 
 [Serializable]
-public class StatEffect : StatusEffect
+public class OldSpeed : OldBaseStatusEffect
 {
     public float speedMultiplier = 1.4f;
     private float appliedSpeedDelta = 0f;
 
-    public StatEffect()
+    public OldSpeed()
     {
         effectName = "Speed Boost";
         duration = 5f;
         isDebuff = false;
     }
 
-    public StatEffect(string name, float duration, float speedMultiplier, bool isDebuff = false)
+    public OldSpeed(string name, float duration, float speedMultiplier, bool isDebuff = false)
         : base(name, duration, isDebuff)
     {
         this.speedMultiplier = speedMultiplier;

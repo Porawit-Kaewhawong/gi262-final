@@ -13,7 +13,7 @@ public class Character : Identity
 
     [Header("Status Effects")]
     public bool isStunned = false;
-    public List<StatusEffect> activeEffects = new List<StatusEffect>();
+    public List<OldBaseStatusEffect> activeEffects = new List<OldBaseStatusEffect>();
 
     protected Rigidbody2D rb;
     protected Collider2D col;
@@ -56,7 +56,7 @@ public class Character : Identity
     {
     }
 
-    public void ApplyStatusEffect(StatusEffect effect)
+    public void ApplyStatusEffect(OldBaseStatusEffect effect)
     {
         if (effect == null || isDead)
         {
@@ -84,7 +84,7 @@ public class Character : Identity
         bool anyStun = false;
         for (int i = activeEffects.Count - 1; i >= 0; i--)
         {
-            StatusEffect effect = activeEffects[i];
+            OldBaseStatusEffect effect = activeEffects[i];
             if (effect == null)
             {
                 activeEffects.RemoveAt(i);
@@ -92,7 +92,7 @@ public class Character : Identity
             }
 
             effect.OnUpdate(this);
-            if (effect is StunEffect)
+            if (effect is OldStun)
             {
                 anyStun = true;
             }

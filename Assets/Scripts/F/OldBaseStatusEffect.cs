@@ -2,16 +2,16 @@ using System;
 using UnityEngine;
 
 [Serializable]
-public class StatusEffect
+public class OldBaseStatusEffect
 {
     public string effectName = "Status Effect";
     public float duration = 3f;
     public float timer = 0f;
     public bool isDebuff = false;
 
-    public StatusEffect() { }
+    public OldBaseStatusEffect() { }
 
-    public StatusEffect(string name, float duration, bool isDebuff)
+    public OldBaseStatusEffect(string name, float duration, bool isDebuff)
     {
         this.effectName = name;
         this.duration = duration;

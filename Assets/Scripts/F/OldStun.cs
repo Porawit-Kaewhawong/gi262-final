@@ -2,16 +2,16 @@ using System;
 using UnityEngine;
 
 [Serializable]
-public class StunEffect : StatusEffect
+public class OldStun : OldBaseStatusEffect
 {
-    public StunEffect()
+    public OldStun()
     {
         effectName = "Stun";
         duration = 1.5f;
         isDebuff = true;
     }
 
-    public StunEffect(string name, float duration)
+    public OldStun(string name, float duration)
         : base(name, duration, true)
     {
     }

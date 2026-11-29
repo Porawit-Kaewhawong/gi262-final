@@ -268,11 +268,11 @@ public class Player : Character
         {
             if (enablePoisonShuriken)
             {
-                enemy.ApplyStatusEffect(new DOTEffect("Venom Shuriken", 4f, 6f, 1f, true));
+                enemy.ApplyStatusEffect(new OldPoison("Venom Shuriken", 4f, 6f, 1f, true));
             }
             if (enableStunShuriken)
             {
-                enemy.ApplyStatusEffect(new StunEffect("Thunder Stun", 1.2f));
+                enemy.ApplyStatusEffect(new OldStun("Thunder Stun", 1.2f));
             }
         }
     }

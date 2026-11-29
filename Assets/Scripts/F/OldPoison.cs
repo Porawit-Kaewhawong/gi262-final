@@ -2,20 +2,20 @@ using System;
 using UnityEngine;
 
 [Serializable]
-public class DOTEffect : StatusEffect
+public class OldPoison : OldBaseStatusEffect
 {
     public float damagePerTick = 5f;
     public float tickInterval = 1f;
     private float tickTimer = 0f;
 
-    public DOTEffect()
+    public OldPoison()
     {
-        effectName = "Poison DOT";
+        effectName = "Poison";
         duration = 4f;
         isDebuff = true;
     }
 
-    public DOTEffect(string name, float duration, float damagePerTick, float tickInterval = 1f, bool isDebuff = true)
+    public OldPoison(string name, float duration, float damagePerTick, float tickInterval = 1f, bool isDebuff = true)
         : base(name, duration, isDebuff)
     {
         this.damagePerTick = damagePerTick;
