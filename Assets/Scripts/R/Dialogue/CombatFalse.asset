@@ -12,10 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1ff904af54496e4ea1542c634d125b4, type: 3}
   m_Name: CombatFalse
   m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
-  text: 'You defeated all the enemies!
-
-    My shop is open now if you want to buy
-    anything.'
+  text: My shop is open now if you want to buy anything.
   choices:
   - choiceText: Who are you?
     nextNode: {fileID: 11400000, guid: d5ac70c53ce22c440ab49ac58cb3c284, type: 2}

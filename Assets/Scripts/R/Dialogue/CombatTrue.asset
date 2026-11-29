@@ -12,8 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1ff904af54496e4ea1542c634d125b4, type: 3}
   m_Name: CombatTrue
   m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
-  text: 'There are still enemies nearby.
-
-    Defeat all the enemies first, and I
-    will open the shop.'
+  text: There are still enemies nearby.
   choices: []
