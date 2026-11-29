@@ -87,7 +87,7 @@ public class DialogueUI : MonoBehaviour
             Button btn = btnObj.GetComponent<Button>();
             if (btn != null)
             {
-                DialogueChoice capturedChoice = choice; // ป้องกัน Closure Bug ใน Loop
+                DialogueChoice capturedChoice = choice;
                 btn.onClick.RemoveAllListeners();
                 btn.onClick.AddListener(() => SelectChoice(capturedChoice));
             }

@@ -8,19 +8,24 @@ public class NPC : Interactable
 
     public override void Interact(Player player)
     {
-        if (!isInteractable || player == null || dialogueUI == null)
-        {
-            return;
-        }
+        if (!isInteractable || player == null || dialogueUI == null) return;
 
         if (!isTalking)
         {
             isTalking = true;
-            dialogueUI.StartDialogue(player);
+            dialogueUI.StartDialogue(player, this);
         }
         else
         {
             dialogueUI.AdvanceOrClose(player, this);
+        }
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (isTalking && other.GetComponent<Player>() != null && dialogueUI != null)
+        {
+            dialogueUI.CloseDialogue();
         }
     }
 }
