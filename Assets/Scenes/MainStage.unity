@@ -606,7 +606,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &600101
 Transform:
   m_ObjectHideFlags: 0
@@ -2462,19 +2462,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1000000000000000000000000000000d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueUI
-  defaultDialogues:
-  - Hello there.
-  noKillDialogues:
-  - There are still enemies nearby.
-  - Defeat all the enemies first, and I will open the shop.
-  hasKilledDialogues:
-  - Thank you you saved my life! What you want to buy?
-  - My shop is open now if you want to buy anything.
+  combatTrueNode: {fileID: 0}
+  combatFalseNode: {fileID: 0}
   dialoguePanel: {fileID: 700200}
   dialogueText: {fileID: 700213}
-  linkedShopUI: {fileID: 800103}
-  openShopButton: {fileID: 700224}
+  choicesContainer: {fileID: 0}
+  choiceButtonPrefab: {fileID: 0}
   closeDialogueButton: {fileID: 700234}
+  linkedShopUI: {fileID: 800103}
 --- !u!114 &800103
 MonoBehaviour:
   m_ObjectHideFlags: 0
