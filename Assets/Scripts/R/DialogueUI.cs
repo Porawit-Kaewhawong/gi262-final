@@ -5,9 +5,23 @@ using UnityEngine.UI;
 
 public class DialogueUI : MonoBehaviour
 {
-    [Header("Dialogue Nodes")]
-    public DialogueNode combatTrueNode;
-    public DialogueNode combatFalseNode;
+    [Header("Dynamic Dialogue Lists")]
+    public List<string> defaultDialogues = new List<string>
+    {
+        "Hello there."
+    };
+
+    public List<string> combatTrueDialogues = new List<string>
+    {
+        "There are still enemies nearby.",
+        "Defeat all the enemies first, and I will open the shop."
+    };
+
+    public List<string> combatFalseDialogues = new List<string>
+    {
+        "Thank you! You saved my life! What you want to buy?",
+        "My shop is open now if you want to buy anything."
+    };
 
     [Header("UI References")]
     public GameObject dialoguePanel;
@@ -17,7 +31,8 @@ public class DialogueUI : MonoBehaviour
     public Button closeDialogueButton;
     public ShopUI linkedShopUI;
 
-    private DialogueNode currentNode;
+    private List<string> activeList;
+    private int currentIndex = 0;
     private NPC activeNpc;
     private readonly List<GameObject> spawnedButtons = new List<GameObject>();
 
@@ -38,94 +53,89 @@ public class DialogueUI : MonoBehaviour
     public void StartDialogue(Player player, NPC npc = null)
     {
         activeNpc = npc;
+        currentIndex = 0;
 
         if (dialoguePanel != null)
         {
             dialoguePanel.SetActive(true);
         }
 
-        DialogueNode startNode = (player != null && player.isInCombat) ? combatTrueNode : combatFalseNode;
-        ShowNode(startNode);
+        bool isFightingOrEnemiesLeft = (player != null && player.isInCombat) ||
+                                       (player != null && !player.AreAllEnemiesDefeated());
+
+        activeList = isFightingOrEnemiesLeft ? combatTrueDialogues : combatFalseDialogues;
+
+        RefreshUI();
     }
 
-    public void ShowNode(DialogueNode node)
+    public void AdvanceOrClose(Player player, NPC sourceNpc = null)
     {
-        currentNode = node;
-        ClearButtons();
-
-        if (node == null)
+        if (activeList == null || activeList.Count == 0)
         {
             CloseDialogue();
             return;
         }
 
-        if (dialogueText != null)
+        currentIndex = (currentIndex + 1) % activeList.Count;
+        RefreshUI();
+    }
+
+    private void RefreshUI()
+    {
+        ClearButtons();
+
+        if (dialogueText != null && activeList != null && activeList.Count > 0)
         {
-            dialogueText.text = node.text;
+            dialogueText.text = activeList[currentIndex];
         }
 
-        if (node.choices == null || node.choices.Count == 0) return;
-        if (choiceButtonPrefab == null || choicesContainer == null) return;
+        bool canShowChoices = (activeList == combatFalseDialogues) &&
+                              (Player.Instance != null && Player.Instance.AreAllEnemiesDefeated());
 
-        bool canOpenShop = Player.Instance != null && Player.Instance.AreAllEnemiesDefeated();
-
-        for (int i = 0; i < node.choices.Count; i++)
+        if (canShowChoices && choiceButtonPrefab != null && choicesContainer != null)
         {
-            DialogueChoice choice = node.choices[i];
-            if (choice == null) continue;
-            if (choice.opensShop && !canOpenShop) continue;
-
-            GameObject btnObj = Instantiate(choiceButtonPrefab, choicesContainer);
-            btnObj.SetActive(true);
-
-            TextMeshProUGUI btnText = btnObj.GetComponentInChildren<TextMeshProUGUI>();
-            if (btnText != null)
+            CreateChoiceButton("Who are you?", () =>
             {
-                btnText.text = choice.choiceText;
-            }
+                ClearButtons();
+                if (dialogueText != null)
+                {
+                    dialogueText.text = "I'm a merchant";
+                }
+            });
 
-            Button btn = btnObj.GetComponent<Button>();
-            if (btn != null)
+            CreateChoiceButton("Open Shop", () =>
             {
-                DialogueChoice capturedChoice = choice;
-                btn.onClick.RemoveAllListeners();
-                btn.onClick.AddListener(() => SelectChoice(capturedChoice));
-            }
-
-            spawnedButtons.Add(btnObj);
+                OpenShop(linkedShopUI);
+            });
         }
     }
 
-    private void SelectChoice(DialogueChoice choice)
+    private void CreateChoiceButton(string label, UnityEngine.Events.UnityAction onClickAction)
     {
-        if (choice == null) return;
+        GameObject btnObj = Instantiate(choiceButtonPrefab, choicesContainer);
+        btnObj.SetActive(true);
 
-        if (choice.opensShop)
+        TextMeshProUGUI btnText = btnObj.GetComponentInChildren<TextMeshProUGUI>();
+        if (btnText != null)
         {
-            OpenShop(linkedShopUI);
+            btnText.text = label;
         }
-        else if (choice.nextNode != null)
-        {
-            ShowNode(choice.nextNode);
-        }
-        else
-        {
-            CloseDialogue();
-        }
-    }
 
-    public void AdvanceOrClose(Player player, NPC sourceNpc = null)
-    {
-        if (currentNode == null || currentNode.choices == null || currentNode.choices.Count == 0)
+        Button btn = btnObj.GetComponent<Button>();
+        if (btn != null)
         {
-            CloseDialogue();
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(onClickAction);
         }
+
+        spawnedButtons.Add(btnObj);
     }
 
     public void CloseDialogue()
     {
         ClearButtons();
-        currentNode = null;
+        activeList = null;
+        currentIndex = 0;
 
         if (dialoguePanel != null)
         {
