@@ -11,13 +11,13 @@ public class DialogueUI : MonoBehaviour
         "Hello there."
     };
 
-    public List<string> combatTrueDialogues = new List<string>
+    public List<string> noKillDialogues = new List<string>
     {
         "There are still enemies nearby.",
         "Defeat all the enemies first, and I will open the shop."
     };
 
-    public List<string> combatFalseDialogues = new List<string>
+    public List<string> haskilledDialogues = new List<string>
     {
         "Thank you! You saved my life! What you want to buy?",
         "My shop is open now if you want to buy anything."
@@ -26,13 +26,13 @@ public class DialogueUI : MonoBehaviour
     [Header("UI References")]
     public GameObject dialoguePanel;
     public TextMeshProUGUI dialogueText;
+    public ShopUI linkedShopUI;
     public Transform choicesContainer;
     public GameObject choiceButtonPrefab;
     public Button closeDialogueButton;
-    public ShopUI linkedShopUI;
 
-    private List<string> activeList;
-    private int currentIndex = 0;
+    private readonly Queue<string> dialogueQueue = new Queue<string>();
+    private bool isSafeToOpenShop = false;
     private NPC activeNpc;
     private readonly List<GameObject> spawnedButtons = new List<GameObject>();
 
@@ -53,7 +53,7 @@ public class DialogueUI : MonoBehaviour
     public void StartDialogue(Player player, NPC npc = null)
     {
         activeNpc = npc;
-        currentIndex = 0;
+        dialogueQueue.Clear();
 
         if (dialoguePanel != null)
         {
@@ -63,33 +63,44 @@ public class DialogueUI : MonoBehaviour
         bool isFightingOrEnemiesLeft = (player != null && player.isInCombat) ||
                                        (player != null && !player.AreAllEnemiesDefeated());
 
-        activeList = isFightingOrEnemiesLeft ? combatTrueDialogues : combatFalseDialogues;
+        isSafeToOpenShop = !isFightingOrEnemiesLeft;
+        List<string> sourceList = isFightingOrEnemiesLeft ? noKillDialogues : haskilledDialogues;
 
-        RefreshUI();
+        if (sourceList != null)
+        {
+            for (int i = 0; i < sourceList.Count; i++)
+            {
+                dialogueQueue.Enqueue(sourceList[i]);
+            }
+        }
+
+        AdvanceOrClose(player, npc);
     }
 
     public void AdvanceOrClose(Player player, NPC sourceNpc = null)
     {
-        if (activeList == null || activeList.Count == 0)
+        if (dialogueQueue.Count == 0)
         {
             CloseDialogue();
             return;
         }
 
-        currentIndex = (currentIndex + 1) % activeList.Count;
-        RefreshUI();
+        string currentLine = dialogueQueue.Dequeue();
+        dialogueQueue.Enqueue(currentLine);
+
+        RefreshUI(currentLine);
     }
 
-    private void RefreshUI()
+    private void RefreshUI(string lineToDisplay)
     {
         ClearButtons();
 
-        if (dialogueText != null && activeList != null && activeList.Count > 0)
+        if (dialogueText != null)
         {
-            dialogueText.text = activeList[currentIndex];
+            dialogueText.text = lineToDisplay;
         }
 
-        bool canShowChoices = (activeList == combatFalseDialogues) &&
+        bool canShowChoices = isSafeToOpenShop &&
                               (Player.Instance != null && Player.Instance.AreAllEnemiesDefeated());
 
         if (canShowChoices && choiceButtonPrefab != null && choicesContainer != null)
@@ -134,8 +145,8 @@ public class DialogueUI : MonoBehaviour
     public void CloseDialogue()
     {
         ClearButtons();
-        activeList = null;
-        currentIndex = 0;
+        dialogueQueue.Clear();
+        isSafeToOpenShop = false;
 
         if (dialoguePanel != null)
         {
