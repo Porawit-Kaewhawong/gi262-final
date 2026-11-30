@@ -81,23 +81,15 @@ public class ShopUI : MonoBehaviour
             {
                 return;
             }
-            player.DeductLevel(item.levelCost);
+            player.RemoveLevel(item.levelCost);
         }
 
-        ApplyPurchasedItemEffect(player, item);
+        // ApplyPurchasedItemEffect(player, item);
     }
 
     public void ShowShop()
     {
         Player player = Player.Instance;
-        if (player != null)
-        {
-            player.hasKilledMonster = player.AreAllEnemiesDefeated();
-            if (!player.hasKilledMonster)
-            {
-                return;
-            }
-        }
 
         SetUpShop();
         if (shopPanel != null)
@@ -114,37 +106,37 @@ public class ShopUI : MonoBehaviour
         }
     }
 
-    private void ApplyPurchasedItemEffect(Player player, ShopItem item)
-    {
-        string lower = "";
-        if (item.itemName != null)
-        {
-            lower = item.itemName.ToLower();
-        }
+    //private void ApplyPurchasedItemEffect(Player player, ShopItem item)
+    //{
+    //    string lower = "";
+    //    if (item.itemName != null)
+    //    {
+    //        lower = item.itemName.ToLower();
+    //    }
 
-        if (lower.Contains("health") || lower.Contains("potion") || lower.Contains("heal"))
-        {
-            player.currentHealth = Mathf.Min(player.maxHealth, player.currentHealth + 50f);
-        }
-        else if (lower.Contains("speed"))
-        {
-            player.ApplyStatusEffect(new OldSpeed("Speed Boost", 12f, 1.35f, false));
-        }
-        else if (lower.Contains("poison") || lower.Contains("dot"))
-        {
-            player.enablePoisonShuriken = true;
-            player.attackDamage += 5f;
-        }
-        else if (lower.Contains("stun"))
-        {
-            player.enableStunShuriken = true;
-            player.attackDamage += 5f;
-        }
-        else
-        {
-            player.maxHealth += 20f;
-            player.currentHealth = player.maxHealth;
-            player.attackDamage += 8f;
-        }
-    }
+    //    if (lower.Contains("health") || lower.Contains("potion") || lower.Contains("heal"))
+    //    {
+    //        player.currentHealth = Mathf.Min(player.maxHealth, player.currentHealth + 50f);
+    //    }
+    //    else if (lower.Contains("speed"))
+    //    {
+    //        player.ApplyStatusEffect(new OldSpeed("Speed Boost", 12f, 1.35f, false));
+    //    }
+    //    else if (lower.Contains("poison") || lower.Contains("dot"))
+    //    {
+    //        player.enablePoisonShuriken = true;
+    //        player.attackDamage += 5f;
+    //    }
+    //    else if (lower.Contains("stun"))
+    //    {
+    //        player.enableStunShuriken = true;
+    //        player.attackDamage += 5f;
+    //    }
+    //    else
+    //    {
+    //        player.maxHealth += 20f;
+    //        player.currentHealth = player.maxHealth;
+    //        player.attackDamage += 8f;
+    //    }
+    //}
 }

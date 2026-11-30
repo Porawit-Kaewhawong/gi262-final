@@ -1,0 +1,22 @@
+using Mono.Cecil.Cil;
+using UnityEngine;
+
+public class Shuriken : Identity
+{
+    public float damage;
+
+    private void Start()
+    {
+        Destroy(gameObject, 3f);
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.TryGetComponent<Enemy>(out var enemy))
+        {
+            enemy.TakeDamage(damage);
+        }
+
+        Destroy(gameObject);
+    }
+}

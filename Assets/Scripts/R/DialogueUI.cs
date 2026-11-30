@@ -120,14 +120,6 @@ public class DialogueUI : MonoBehaviour
     public void OpenShop(ShopUI shopUI)
     {
         Player player = Player.Instance;
-        if (player != null)
-        {
-            player.hasKilledMonster = player.AreAllEnemiesDefeated();
-            if (!player.hasKilledMonster)
-            {
-                return;
-            }
-        }
 
         if (shopUI == null)
         {
@@ -148,9 +140,6 @@ public class DialogueUI : MonoBehaviour
         {
             return defaultDialogues;
         }
-
-        player.hasKilledMonster = player.AreAllEnemiesDefeated();
-        allEnemiesDefeated = player.hasKilledMonster;
 
         if (allEnemiesDefeated && hasKilledDialogues.Count > 0)
         {
