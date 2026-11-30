@@ -3,8 +3,6 @@ using UnityEngine;
 
 public class Enemy : Character
 {
-    
-
     [Header("Enemy Drops Configuration")]
     [SerializeField] private GameObject[] DropableItems;
 
@@ -105,6 +103,8 @@ public class Enemy : Character
 
             int random = Random.Range(0, DropableItems.Length);
             Instantiate(DropableItems[random], new Vector2(transform.position.x, transform.position.y + 0.5f), Quaternion.identity);
+
+            WaveManager.Instance.RemoveEnemyFromList(gameObject);
 
             Destroy(gameObject, 1f);
         }

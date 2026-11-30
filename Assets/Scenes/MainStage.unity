@@ -632,20 +632,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2cf94cb5c844034cb65198bf295a3a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveManager
+  activeEnemies: []
   waves:
   - spawnGroups:
     - enemyPrefab: {fileID: 3260056029298322424, guid: c25d1c4c38a87f044b98c595233a0ff5, type: 3}
-      enemyCount: 5
+      enemyCount: 3
   - spawnGroups:
     - enemyPrefab: {fileID: 3260056029298322424, guid: c25d1c4c38a87f044b98c595233a0ff5, type: 3}
-      enemyCount: 10
+      enemyCount: 2
+    - enemyPrefab: {fileID: 3260056029298322424, guid: dd919ae8300cbd44e81e1620a7d7af54, type: 3}
+      enemyCount: 2
   spawnPoints:
   - {fileID: 600111}
   - {fileID: 600121}
   - {fileID: 600131}
   spawnInterval: 0.5
   timeBetweenWaves: 3
-  activeEnemies: []
+  portalGameObject: {fileID: 2108113458}
 --- !u!1 &600110
 GameObject:
   m_ObjectHideFlags: 0
@@ -2689,6 +2692,34 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 3716556619824941046, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4049605752262310642, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4049605752262310642, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4049605752262310642, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4049605752262310642, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4049605752262310642, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4049605752262310642, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4806249927486151532, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
       propertyPath: m_Material
       value: 
@@ -2745,6 +2776,18 @@ PrefabInstance:
       propertyPath: levelText
       value: 
       objectReference: {fileID: 700122}
+    - target: {fileID: 7468702241716112125, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: throwForce
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 7468702241716112125, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: groundLayer.m_Bits
+      value: 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 7729755335364654437, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3123,7 +3166,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4555465085832614072, guid: a51636e3642ceb740bffb01ddcfd2278, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6363164832394520357, guid: a51636e3642ceb740bffb01ddcfd2278, type: 3}
       propertyPath: m_LocalPosition.x

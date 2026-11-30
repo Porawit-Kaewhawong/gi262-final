@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class WaveManager : MonoBehaviour
@@ -21,19 +20,24 @@ public class WaveManager : MonoBehaviour
         public List<EnemySpawnGroup> spawnGroups;
     }
 
+    [Header("Enemy Tracking")]
+    [SerializeField] private List<GameObject> activeEnemies = new();
+
     [Header("Wave Configuration")]
     [SerializeField] private List<Wave> waves = new();
     [SerializeField] private Transform[] spawnPoints;
     [SerializeField] private float spawnInterval = 0.5f;
     [SerializeField] private float timeBetweenWaves = 3f;
     private int currentIndex = -1;
+    private bool isWaveCompleted = false;
 
-    [Header("Enemy Tracking")]
-    [SerializeField] private List<GameObject> activeEnemies = new();
+    [Header("Post-Wave Configuration")]
+    public GameObject portalGameObject;
 
     private void Start()
     {
         Instance = this;
+        portalGameObject.SetActive(false);
         StartCoroutine(SpawnWave());
     }
 
@@ -41,6 +45,8 @@ public class WaveManager : MonoBehaviour
     {
         while (currentIndex < waves.Count - 1)
         {
+            yield return new WaitForSeconds(timeBetweenWaves);
+
             currentIndex++;
 
             Debug.Log($"Wave {currentIndex + 1}");
@@ -56,15 +62,22 @@ public class WaveManager : MonoBehaviour
                     yield return new WaitForSeconds(spawnInterval);
                 }
             }
-
-            yield return new WaitForSeconds(timeBetweenWaves);
         }
+
+        isWaveCompleted = true;
 
         Debug.Log("Wave ended");
     }
 
-    public void RemoveEnemyFromList()
+    public void RemoveEnemyFromList(GameObject enemy)
     {
+        activeEnemies.Remove(enemy);
 
+        if (activeEnemies.Count <= 0 && isWaveCompleted)
+        {
+            portalGameObject.SetActive(true);
+
+            Debug.Log("Portal Spawned");
+        }
     }
 }

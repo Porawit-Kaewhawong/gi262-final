@@ -12,11 +12,14 @@ public class Shuriken : Identity
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.TryGetComponent<Enemy>(out var enemy))
+        if (collision.TryGetComponent<Enemy>(out var enemy) || collision.gameObject.layer == LayerMask.NameToLayer("Ground"))
         {
-            enemy.TakeDamage(damage);
+            if (enemy)
+            {
+                enemy.TakeDamage(damage);
+            }
+            
+            Destroy(gameObject);
         }
-
-        Destroy(gameObject);
     }
 }

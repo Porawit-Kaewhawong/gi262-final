@@ -1,9 +1,11 @@
 using System.Collections;
 using System.Xml.XPath;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class Player : Character
 {
@@ -36,12 +38,17 @@ public class Player : Character
     [SerializeField] private Transform throwPoint;
     [SerializeField] private float throwForce = 25f;
     [SerializeField] private float throwInterval = 0.25f;
+    [SerializeField] private float immunityFrameDuration = 0.75f;
+    private bool isInvulnerable;
     private float nextThrowTime;
     private InputAction attackAction;
+    private Coroutine immunityFrameCoroutine;
+    private Camera mainCamera;
 
     [Header("UI Configuration")]
     [SerializeField] private TextMeshProUGUI coinText;
     [SerializeField] private TextMeshProUGUI levelText;
+    [SerializeField] private Image healthBar;
 
     [Header("Player Interact Configuration")]
     private InputAction interactAction;
@@ -51,6 +58,7 @@ public class Player : Character
     {
         base.Awake();
 
+        mainCamera = FindAnyObjectByType<Camera>();
         checkpointPos = transform.position;
         moveAction = InputSystem.actions.FindAction("Move");
         jumpAction = InputSystem.actions.FindAction("Jump");
@@ -114,23 +122,21 @@ public class Player : Character
         {
             nextThrowTime = Time.time + throwInterval;
 
+            Vector3 mouseScreen = Mouse.current.position.ReadValue();
+            mouseScreen.z = Mathf.Abs(mainCamera.transform.position.z);
+            Vector2 mouseWorld = mainCamera.ScreenToWorldPoint(mouseScreen);
+
             GameObject projectile = Instantiate(projectilePrefab, throwPoint.position, Quaternion.identity);
             
             Shuriken shuriken = projectile.GetComponent<Shuriken>();
             shuriken.damage = projectileDamage;
 
+            Vector2 throwDirection = (mouseWorld - (Vector2)throwPoint.position).normalized;
             Rigidbody2D projectileRigidBody = projectile.GetComponent<Rigidbody2D>();
 
             if (projectileRigidBody != null)
             {
-                if (spriteRenderer.flipX)
-                {
-                    projectileRigidBody.linearVelocity = new Vector2(-1f * throwForce, 0f);
-                }
-                else
-                {
-                    projectileRigidBody.linearVelocity = new Vector2(1f * throwForce, 0f);
-                }
+                projectileRigidBody.linearVelocity = throwDirection * throwForce;
             }
         }
 
@@ -152,9 +158,13 @@ public class Player : Character
 
     public override void TakeDamage(float damageAmount)
     {
-        if (isDead) return;
+        if (isDead || isInvulnerable) return;
+
+        StartCoroutine(ActivateImmunityFrame());
 
         currentHealth = Mathf.Clamp(currentHealth - damageAmount, 0f, maxHealth);
+
+        UpdateHealthBar();
 
         if (takeDamageCoroutine != null)
         {
@@ -174,6 +184,20 @@ public class Player : Character
 
             StartCoroutine(DiedAndRespawn());
         }
+    }
+
+    public IEnumerator ActivateImmunityFrame()
+    {
+        isInvulnerable = true;
+
+        yield return new WaitForSeconds(immunityFrameDuration);
+
+        isInvulnerable = false;
+    }
+
+    public void UpdateHealthBar()
+    {
+        healthBar.fillAmount = Mathf.Clamp01(currentHealth / maxHealth);
     }
 
     public void SetCheckPoint(Vector2 newPos)
@@ -198,6 +222,8 @@ public class Player : Character
 
         currentHealth = maxHealth;
 
+        UpdateHealthBar();
+
         transform.position = checkpointPos;
 
         isDead = false;
@@ -218,6 +244,7 @@ public class Player : Character
     public void Heal(Health health)
     {
         currentHealth = Mathf.Clamp(0f, currentHealth - health.healAmount, maxHealth);
+        UpdateHealthBar();
     }
 
     public void AddCoins(Coin coin)
