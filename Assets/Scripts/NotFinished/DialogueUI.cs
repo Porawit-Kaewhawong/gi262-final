@@ -2,28 +2,16 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 
 public class DialogueUI : MonoBehaviour
 {
-    [Header("Dynamic Dialogue Lists")]
-    public List<string> defaultDialogues = new List<string>
-    {
-        "Hello there."
-    };
+    [Header("Dialogue Configuration")]
+    public List<string> defaultDialogues = new();
+    public List<string> noKillDialogues = new();
+    public List<string> haskilledDialogues = new();
 
-    public List<string> noKillDialogues = new List<string>
-    {
-        "There are still enemies nearby.",
-        "Defeat all the enemies first, and I will open the shop."
-    };
-
-    public List<string> haskilledDialogues = new List<string>
-    {
-        "Thank you! You saved my life! What you want to buy?",
-        "My shop is open now if you want to buy anything."
-    };
-
-    [Header("UI References")]
+    [Header("UI Configuration")]
     public GameObject dialoguePanel;
     public TextMeshProUGUI dialogueText;
     public Transform choicesContainer;
@@ -31,11 +19,9 @@ public class DialogueUI : MonoBehaviour
     public Button closeDialogueButton;
     public ShopUI linkedShopUI;
 
-    private readonly Queue<string> dialogueQueue = new Queue<string>();
-    private bool isSafeToOpenShop = false;
-    private NPC activeNpc;
-    private readonly List<GameObject> spawnedButtons = new List<GameObject>();
-
+    private readonly Queue<string> dialogueQueue = new();
+    private readonly List<GameObject> spawnedButtons = new();
+    
     private void Awake()
     {
         if (closeDialogueButton != null)
@@ -52,7 +38,6 @@ public class DialogueUI : MonoBehaviour
 
     public void StartDialogue(Player player, NPC npc = null)
     {
-        activeNpc = npc;
         dialogueQueue.Clear();
 
         if (dialoguePanel != null)
@@ -60,11 +45,16 @@ public class DialogueUI : MonoBehaviour
             dialoguePanel.SetActive(true);
         }
 
-        bool isFightingOrEnemiesLeft = (player != null && player.isInCombat) ||
-                                       (player != null && !player.AreAllEnemiesDefeated());
+        List<string> sourceList;
 
-        isSafeToOpenShop = !isFightingOrEnemiesLeft;
-        List<string> sourceList = isFightingOrEnemiesLeft ? noKillDialogues : haskilledDialogues;
+        if (WaveManager.Instance.isWaveCompleted)
+        {
+            sourceList = haskilledDialogues;
+        }
+        else
+        {
+            sourceList = noKillDialogues;
+        }
 
         if (sourceList != null)
         {
@@ -74,10 +64,10 @@ public class DialogueUI : MonoBehaviour
             }
         }
 
-        AdvanceOrClose(player, npc);
+        AdvanceOrClose();
     }
 
-    public void AdvanceOrClose(Player player, NPC sourceNpc = null)
+    public void AdvanceOrClose()
     {
         if (dialogueQueue.Count == 0)
         {
@@ -100,10 +90,7 @@ public class DialogueUI : MonoBehaviour
             dialogueText.text = lineToDisplay;
         }
 
-        bool canShowChoices = isSafeToOpenShop &&
-                              (Player.Instance != null && Player.Instance.AreAllEnemiesDefeated());
-
-        if (canShowChoices && choiceButtonPrefab != null && choicesContainer != null)
+        if (choiceButtonPrefab != null && choicesContainer != null)
         {
             CreateChoiceButton("Who are you?", () =>
             {
@@ -121,19 +108,17 @@ public class DialogueUI : MonoBehaviour
         }
     }
 
-    private void CreateChoiceButton(string label, UnityEngine.Events.UnityAction onClickAction)
+    private void CreateChoiceButton(string label, UnityAction onClickAction)
     {
-        GameObject btnObj = Instantiate(choiceButtonPrefab, choicesContainer);
-        btnObj.SetActive(true);
+        GameObject buttonObject = Instantiate(choiceButtonPrefab, choicesContainer);
+        TextMeshProUGUI buttonText = buttonObject.GetComponentInChildren<TextMeshProUGUI>();
 
-        TextMeshProUGUI btnText = btnObj.GetComponentInChildren<TextMeshProUGUI>();
-        if (btnText != null)
+        if (buttonText != null)
         {
-            btnText.text = label;
+            buttonText.text = label;
         }
 
-        Button btn = btnObj.GetComponent<Button>();
-        if (btn != null)
+        if (btnObj.TryGetComponent<Button>(out var btn))
         {
             btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(onClickAction);
@@ -146,23 +131,22 @@ public class DialogueUI : MonoBehaviour
     {
         ClearButtons();
         dialogueQueue.Clear();
-        isSafeToOpenShop = false;
 
         if (dialoguePanel != null)
         {
             dialoguePanel.SetActive(false);
         }
 
-        if (activeNpc != null)
-        {
-            activeNpc.isTalking = false;
-            activeNpc = null;
-        }
+        //if (activeNpc != null)
+        //{
+        //    activeNpc.isTalking = false;
+        //    activeNpc = null;
+        //}
     }
 
     public void OpenShop(ShopUI shopUI)
     {
-        if (Player.Instance == null || !Player.Instance.AreAllEnemiesDefeated()) return;
+        if (Player.Instance == null || !WaveManager.Instance.isWaveCompleted) return;
 
         CloseDialogue();
 

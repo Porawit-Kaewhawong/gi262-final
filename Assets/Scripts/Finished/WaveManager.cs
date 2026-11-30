@@ -29,7 +29,7 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private float spawnInterval = 0.5f;
     [SerializeField] private float timeBetweenWaves = 3f;
     private int currentIndex = -1;
-    private bool isWaveCompleted = false;
+    public bool isWaveCompleted = false;
 
     [Header("Post-Wave Configuration")]
     public GameObject portalGameObject;
