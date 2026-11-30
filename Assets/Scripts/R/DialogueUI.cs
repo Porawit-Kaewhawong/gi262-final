@@ -26,10 +26,10 @@ public class DialogueUI : MonoBehaviour
     [Header("UI References")]
     public GameObject dialoguePanel;
     public TextMeshProUGUI dialogueText;
-    public ShopUI linkedShopUI;
     public Transform choicesContainer;
     public GameObject choiceButtonPrefab;
     public Button closeDialogueButton;
+    public ShopUI linkedShopUI;
 
     private readonly Queue<string> dialogueQueue = new Queue<string>();
     private bool isSafeToOpenShop = false;
