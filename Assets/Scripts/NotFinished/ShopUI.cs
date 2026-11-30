@@ -19,7 +19,13 @@ public class ShopUI : MonoBehaviour
     {
         if (closeShopButton != null)
         {
+            closeShopButton.onClick.RemoveAllListeners();
             closeShopButton.onClick.AddListener(HideShop);
+        }
+
+        if (shopPanel != null)
+        {
+            shopPanel.SetActive(false);
         }
     }
 
@@ -34,18 +40,12 @@ public class ShopUI : MonoBehaviour
         }
         spawnedSlots.Clear();
 
-        if (shopSlotPrefab == null || slotsContainer == null)
-        {
-            return;
-        }
+        if (shopSlotPrefab == null || slotsContainer == null) return;
 
         for (int i = 0; i < shopItems.Count; i++)
         {
             ShopItem item = shopItems[i];
-            if (item == null)
-            {
-                continue;
-            }
+            if (item == null) continue;
 
             GameObject slotObj = Instantiate(shopSlotPrefab, slotsContainer);
             slotObj.SetActive(true);
@@ -62,34 +62,25 @@ public class ShopUI : MonoBehaviour
 
     public void BuyItem(Player player, ShopItem item)
     {
-        if (player == null || item == null)
-        {
-            return;
-        }
+        if (player == null || item == null) return;
 
         if (item.costType == CurrencyType.COIN)
         {
-            if (player.coinCurrency < item.price)
-            {
-                return;
-            }
+            if (player.coinCurrency < item.price) return;
             player.coinCurrency -= item.price;
         }
         else if (item.costType == CurrencyType.LEVEL)
         {
-            if (player.level <= item.levelCost)
-            {
-                return;
-            }
-            player.RemoveLevel(item.levelCost);
+            if (player.level <= item.levelCost) return;
+            player.DeductLevel(item.levelCost);
         }
 
-        // ApplyPurchasedItemEffect(player, item);
+        ApplyItemEffect(player, item);
     }
 
     public void ShowShop()
     {
-        Player player = Player.Instance;
+        if (Player.Instance == null || !Player.Instance.AreAllEnemiesDefeated()) return;
 
         SetUpShop();
         if (shopPanel != null)
@@ -106,37 +97,33 @@ public class ShopUI : MonoBehaviour
         }
     }
 
-    //private void ApplyPurchasedItemEffect(Player player, ShopItem item)
-    //{
-    //    string lower = "";
-    //    if (item.itemName != null)
-    //    {
-    //        lower = item.itemName.ToLower();
-    //    }
+    private void ApplyItemEffect(Player player, ShopItem item)
+    {
+        string nameLower = string.IsNullOrEmpty(item.itemName) ? "" : item.itemName.ToLower();
 
-    //    if (lower.Contains("health") || lower.Contains("potion") || lower.Contains("heal"))
-    //    {
-    //        player.currentHealth = Mathf.Min(player.maxHealth, player.currentHealth + 50f);
-    //    }
-    //    else if (lower.Contains("speed"))
-    //    {
-    //        player.ApplyStatusEffect(new OldSpeed("Speed Boost", 12f, 1.35f, false));
-    //    }
-    //    else if (lower.Contains("poison") || lower.Contains("dot"))
-    //    {
-    //        player.enablePoisonShuriken = true;
-    //        player.attackDamage += 5f;
-    //    }
-    //    else if (lower.Contains("stun"))
-    //    {
-    //        player.enableStunShuriken = true;
-    //        player.attackDamage += 5f;
-    //    }
-    //    else
-    //    {
-    //        player.maxHealth += 20f;
-    //        player.currentHealth = player.maxHealth;
-    //        player.attackDamage += 8f;
-    //    }
-    //}
+        if (nameLower.Contains("health") || nameLower.Contains("potion"))
+        {
+            player.currentHealth = Mathf.Min(player.maxHealth, player.currentHealth + 50f);
+        }
+        else if (nameLower.Contains("speed"))
+        {
+            player.ApplyStatusEffect(new StatEffect("Speed Boost", 12f, 1.35f, false));
+        }
+        else if (nameLower.Contains("poison"))
+        {
+            player.enablePoisonShuriken = true;
+            player.attackDamage += 5f;
+        }
+        else if (nameLower.Contains("stun"))
+        {
+            player.enableStunShuriken = true;
+            player.attackDamage += 5f;
+        }
+        else
+        {
+            player.maxHealth += 20f;
+            player.currentHealth = player.maxHealth;
+            player.attackDamage += 8f;
+        }
+    }
 }
