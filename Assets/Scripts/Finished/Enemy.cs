@@ -96,6 +96,8 @@ public class Enemy : Character
         {
             isDead = true;
 
+            rb.linearVelocityX = 0;
+
             Debug.Log($"{name} is died");
 
             boxCollider.size = new Vector2(boxCollider.size.x / 3, boxCollider.size.y);

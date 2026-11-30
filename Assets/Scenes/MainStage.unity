@@ -2851,6 +2851,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7449674619777753535, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: m_BodyType
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7449674619777753535, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 6200000, guid: ca1228fd0d278644c98cd7237432a1c9, type: 2}
+    - target: {fileID: 7468702241716112125, guid: 097571968c380a74f8dea9c9a54e3dc9, type: 3}
+      propertyPath: immunityFrameDuration
+      value: 0.25
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

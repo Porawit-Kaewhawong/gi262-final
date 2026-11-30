@@ -217,6 +217,8 @@ public class Player : Character
 
     private IEnumerator DiedAndRespawn()
     {
+        rb.linearVelocityX = 0;
+
         boxCollider.size = new Vector2(boxCollider.size.x / 3, boxCollider.size.y);
         transform.rotation = Quaternion.Euler(transform.rotation.x, transform.rotation.y, 90f);
 
