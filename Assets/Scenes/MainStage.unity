@@ -2240,7 +2240,7 @@ MonoBehaviour:
   - There are still enemies nearby.
   - Defeat all the enemies first, and I will open the shop.
   haskilledDialogues:
-  - Uhhhhhhhhhhhhhhh
+  - 'My shop is open now if you want to buy anything. '
   dialoguePanel: {fileID: 700200}
   dialogueText: {fileID: 700213}
   choicesContainer: {fileID: 1702009748}
