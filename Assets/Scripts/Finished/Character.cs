@@ -18,9 +18,11 @@ public class Character : Identity
 
     [Header("Sprite-Related Configuration")]
     [SerializeField] protected SpriteRenderer spriteRenderer;
+    [SerializeField] protected SpriteRenderer spriteRenderer2nd;
     [SerializeField] private Material flashMaterial;
     [SerializeField] private float flashEffectDuration = 0.1f;
     private Material originalFlashMaterial;
+    private Material originalFlashMaterial2nd;
 
     [Header("World-Space Canvas Configuration")]
     [SerializeField] private Canvas canvas;
@@ -44,6 +46,12 @@ public class Character : Identity
         currentHealth = maxHealth;
         baseSpeed = moveSpeed;
         originalFlashMaterial = spriteRenderer.material;
+
+        if (spriteRenderer2nd != null)
+        {
+            originalFlashMaterial2nd = spriteRenderer2nd.material;
+        }
+        
         boxCollider = GetComponent<BoxCollider2D>();
         rb = GetComponent<Rigidbody2D>();
     }
@@ -88,9 +96,19 @@ public class Character : Identity
     {
         spriteRenderer.material = flashMaterial;
 
+        if (spriteRenderer2nd != null)
+        {
+            spriteRenderer2nd.material = flashMaterial;
+        }
+
         yield return new WaitForSeconds(flashEffectDuration);
 
         spriteRenderer.material = originalFlashMaterial;
+
+        if (spriteRenderer2nd != null)
+        {
+            spriteRenderer2nd.material = originalFlashMaterial2nd;
+        }
 
         takeDamageCoroutine = null;
     }
