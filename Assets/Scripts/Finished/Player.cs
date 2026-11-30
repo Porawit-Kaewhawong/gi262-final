@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Xml.XPath;
 using TMPro;
+using Unity.Cinemachine;
 using Unity.VisualScripting;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
@@ -34,7 +35,7 @@ public class Player : Character
 
     [Header("Player Combat Configuration")]
     [SerializeField] private float projectileDamage = 25f;
-    [SerializeField] private GameObject projectilePrefab;
+    [SerializeField] public GameObject projectilePrefab;
     [SerializeField] private Transform throwPoint;
     [SerializeField] private float throwForce = 25f;
     [SerializeField] private float throwInterval = 0.25f;
@@ -42,8 +43,8 @@ public class Player : Character
     private bool isInvulnerable;
     private float nextThrowTime;
     private InputAction attackAction;
-    private Coroutine immunityFrameCoroutine;
-    private Camera mainCamera;
+    [SerializeField] private CinemachineCamera cinemachineCamera;
+    [SerializeField] private Camera mainCamera;
 
     [Header("UI Configuration")]
     [SerializeField] private TextMeshProUGUI coinText;
@@ -57,6 +58,15 @@ public class Player : Character
     protected override void Awake()
     {
         base.Awake();
+
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
 
         mainCamera = FindAnyObjectByType<Camera>();
         checkpointPos = transform.position;
@@ -229,7 +239,7 @@ public class Player : Character
         isDead = false;
     }
 
-    private void UpdateCurrencyUI()
+    public void UpdateCurrencyUI()
     {
         if (coinText != null)
         {
@@ -243,8 +253,20 @@ public class Player : Character
 
     public void Heal(Health health)
     {
-        currentHealth = Mathf.Clamp(0f, currentHealth - health.healAmount, maxHealth);
+        currentHealth = Mathf.Clamp(currentHealth + health.healAmount, 0f , maxHealth);
         UpdateHealthBar();
+    }
+
+    public void HealthIncrease(float amount)
+    {
+        maxHealth += amount;
+        currentHealth = Mathf.Clamp(currentHealth + amount, 0f, maxHealth);
+        UpdateHealthBar();
+    }
+
+    public void AttackIncrease(float amount)
+    {
+        projectileDamage += amount;
     }
 
     public void AddCoins(Coin coin)
@@ -290,6 +312,18 @@ public class Player : Character
     public void RemoveLevel(int amount)
     {
         level -= amount;
+
+        UpdateCurrencyUI();
+    }
+
+    public void RestorePlayerData()
+    {
+        mainCamera = FindAnyObjectByType<Camera>();
+        cinemachineCamera = FindAnyObjectByType<CinemachineCamera>();
+        cinemachineCamera.Follow = gameObject.transform;
+
+        coinText = GameObject.Find("CoinCurrencyText").GetComponent<TextMeshProUGUI>();
+        levelText = GameObject.Find("LevelCurrencyText").GetComponent<TextMeshProUGUI>();
 
         UpdateCurrencyUI();
     }

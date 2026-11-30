@@ -262,7 +262,7 @@ MonoBehaviour:
   projectileDamage: 25
   projectilePrefab: {fileID: 9179823344550816202, guid: b07dbac2f40f83843adf16a59089582d, type: 3}
   throwPoint: {fileID: 7081235551891049829}
-  throwForce: 25
+  throwForce: 50
   throwInterval: 0.25
   immunityFrameDuration: 0.75
   coinText: {fileID: 0}

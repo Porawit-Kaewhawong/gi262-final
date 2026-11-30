@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,17 +13,16 @@ public class ShopUI : MonoBehaviour
     public GameObject shopPanel;
     public Transform slotsContainer;
     public Button closeShopButton;
-
     private readonly List<GameObject> spawnedSlots = new List<GameObject>();
+
+    [Header("Shop Items")]
+    [SerializeField] private BaseStatusEffect speedEffect;
+    [SerializeField] private GameObject poisonShurikenPrefab;
+    [SerializeField] private GameObject stunShurikenPrefab;
+
 
     private void Awake()
     {
-        if (closeShopButton != null)
-        {
-            closeShopButton.onClick.RemoveAllListeners();
-            closeShopButton.onClick.AddListener(HideShop);
-        }
-
         if (shopPanel != null)
         {
             shopPanel.SetActive(false);
@@ -72,15 +72,16 @@ public class ShopUI : MonoBehaviour
         else if (item.costType == CurrencyType.LEVEL)
         {
             if (player.level <= item.levelCost) return;
-            player.DeductLevel(item.levelCost);
+            player.RemoveLevel(item.levelCost);
         }
 
         ApplyItemEffect(player, item);
-    }
+        Player.Instance.UpdateCurrencyUI();
+}
 
     public void ShowShop()
     {
-        if (Player.Instance == null || !Player.Instance.AreAllEnemiesDefeated()) return;
+        if (Player.Instance == null && !WaveManager.Instance.isWaveCompleted) return;
 
         SetUpShop();
         if (shopPanel != null)
@@ -95,35 +96,43 @@ public class ShopUI : MonoBehaviour
         {
             shopPanel.SetActive(false);
         }
+
+        DialogueUI.Instance.dialoguePanel.SetActive(true);
     }
 
     private void ApplyItemEffect(Player player, ShopItem item)
     {
-        string nameLower = string.IsNullOrEmpty(item.itemName) ? "" : item.itemName.ToLower();
+        string itemName;
 
-        if (nameLower.Contains("health") || nameLower.Contains("potion"))
+        if (string.IsNullOrEmpty(item.itemName))
         {
-            player.currentHealth = Mathf.Min(player.maxHealth, player.currentHealth + 50f);
-        }
-        else if (nameLower.Contains("speed"))
-        {
-            player.ApplyStatusEffect(new StatEffect("Speed Boost", 12f, 1.35f, false));
-        }
-        else if (nameLower.Contains("poison"))
-        {
-            player.enablePoisonShuriken = true;
-            player.attackDamage += 5f;
-        }
-        else if (nameLower.Contains("stun"))
-        {
-            player.enableStunShuriken = true;
-            player.attackDamage += 5f;
+            itemName = "";
         }
         else
         {
-            player.maxHealth += 20f;
-            player.currentHealth = player.maxHealth;
-            player.attackDamage += 8f;
+            itemName = item.itemName.ToLower();
+        }
+
+        if (itemName.Contains("health") || itemName.Contains("potion"))
+        {
+            player.HealthIncrease(50f);
+        }
+        else if (itemName.Contains("speed"))
+        {
+            player.ApplyEffect(speedEffect);
+        }
+        else if (itemName.Contains("poison"))
+        {
+            player.projectilePrefab = poisonShurikenPrefab;
+        }
+        else if (itemName.Contains("stun"))
+        {
+            player.projectilePrefab = stunShurikenPrefab;
+        }
+        else
+        {
+            player.HealthIncrease(20f);
+            player.AttackIncrease(5f);
         }
     }
 }

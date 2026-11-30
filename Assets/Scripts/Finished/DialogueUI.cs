@@ -6,6 +6,8 @@ using UnityEngine.Events;
 
 public class DialogueUI : MonoBehaviour
 {
+    public static DialogueUI Instance { get; private set; }
+
     [Header("Dialogue Configuration")]
     public List<string> defaultDialogues = new();
     public List<string> noKillDialogues = new();
@@ -18,17 +20,14 @@ public class DialogueUI : MonoBehaviour
     public GameObject choiceButtonPrefab;
     public Button closeDialogueButton;
     public ShopUI linkedShopUI;
+    public NPC currentNPC;
 
     private readonly Queue<string> dialogueQueue = new();
     private readonly List<GameObject> spawnedButtons = new();
     
     private void Awake()
     {
-        if (closeDialogueButton != null)
-        {
-            closeDialogueButton.onClick.RemoveAllListeners();
-            closeDialogueButton.onClick.AddListener(CloseDialogue);
-        }
+        Instance = this;
 
         if (dialoguePanel != null)
         {
@@ -36,8 +35,10 @@ public class DialogueUI : MonoBehaviour
         }
     }
 
-    public void StartDialogue(Player player, NPC npc = null)
+    public void StartDialogue(NPC npc)
     {
+        currentNPC = npc;
+
         dialogueQueue.Clear();
 
         if (dialoguePanel != null)
@@ -64,31 +65,23 @@ public class DialogueUI : MonoBehaviour
             }
         }
 
-        AdvanceOrClose();
-    }
-
-    public void AdvanceOrClose()
-    {
-        if (dialogueQueue.Count == 0)
-        {
-            CloseDialogue();
-            return;
-        }
-
         string currentLine = dialogueQueue.Dequeue();
         dialogueQueue.Enqueue(currentLine);
 
-        RefreshUI(currentLine);
-    }
-
-    private void RefreshUI(string lineToDisplay)
-    {
-        ClearButtons();
-
         if (dialogueText != null)
         {
-            dialogueText.text = lineToDisplay;
+            dialogueText.text = currentLine;
         }
+
+        if (WaveManager.Instance.isWaveCompleted)
+        {
+            ShowChoiceButtons();
+        }
+    }
+
+    private void ShowChoiceButtons()
+    {
+        ClearButtons();
 
         if (choiceButtonPrefab != null && choicesContainer != null)
         {
@@ -118,13 +111,13 @@ public class DialogueUI : MonoBehaviour
             buttonText.text = label;
         }
 
-        if (btnObj.TryGetComponent<Button>(out var btn))
+        if (buttonObject.TryGetComponent<Button>(out var btn))
         {
             btn.onClick.RemoveAllListeners();
             btn.onClick.AddListener(onClickAction);
         }
 
-        spawnedButtons.Add(btnObj);
+        spawnedButtons.Add(buttonObject);
     }
 
     public void CloseDialogue()
@@ -137,20 +130,32 @@ public class DialogueUI : MonoBehaviour
             dialoguePanel.SetActive(false);
         }
 
-        //if (activeNpc != null)
-        //{
-        //    activeNpc.isTalking = false;
-        //    activeNpc = null;
-        //}
+        if (currentNPC != null)
+        {
+            currentNPC.isTalking = false;
+            currentNPC = null;
+        }
     }
 
     public void OpenShop(ShopUI shopUI)
     {
-        if (Player.Instance == null || !WaveManager.Instance.isWaveCompleted) return;
+        if (Player.Instance == null && !WaveManager.Instance.isWaveCompleted) return;
 
-        CloseDialogue();
+        if (dialoguePanel != null)
+        {
+            dialoguePanel.SetActive(false);
+        }
 
-        ShopUI targetShop = shopUI != null ? shopUI : linkedShopUI;
+        ShopUI targetShop;
+        if (shopUI != null)
+        {
+            targetShop = shopUI;
+        }
+        else
+        {
+            targetShop = linkedShopUI;
+        }
+
         if (targetShop != null)
         {
             targetShop.ShowShop();
@@ -166,6 +171,7 @@ public class DialogueUI : MonoBehaviour
                 Destroy(spawnedButtons[i]);
             }
         }
+
         spawnedButtons.Clear();
     }
 }

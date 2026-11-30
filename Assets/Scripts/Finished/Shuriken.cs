@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class Shuriken : Identity
 {
+    [Header("Shuriken Configuration")]
+    [SerializeField] private BaseStatusEffect statusEffects;
     public float damage;
 
     private void Start()
@@ -17,6 +19,11 @@ public class Shuriken : Identity
             if (enemy)
             {
                 enemy.TakeDamage(damage);
+
+                if (statusEffects != null)
+                {
+                    enemy.ApplyEffect(statusEffects);
+                }
             }
             
             Destroy(gameObject);

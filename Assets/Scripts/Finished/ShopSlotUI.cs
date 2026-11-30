@@ -21,9 +21,15 @@ public class ShopSlotUI : MonoBehaviour
         if (icon != null)
         {
             icon.sprite = item.itemIcon;
-            icon.color = item.costType == CurrencyType.LEVEL
-                ? new Color(0.55f, 0.85f, 1f)
-                : new Color(1f, 0.88f, 0.25f);
+
+            if (item.costType == CurrencyType.LEVEL)
+            {
+                icon.color = new Color(0.55f, 0.85f, 1f);
+            }
+            else
+            {
+                icon.color = new Color(1f, 0.88f, 0.25f);
+            }
         }
 
         if (nameText != null)
@@ -33,15 +39,14 @@ public class ShopSlotUI : MonoBehaviour
 
         if (priceText != null)
         {
-            priceText.text = item.costType == CurrencyType.LEVEL
-                ? $"{item.levelCost} Level"
-                : $"{item.price} Coins";
-        }
-
-        if (buyButton != null)
-        {
-            buyButton.onClick.RemoveAllListeners();
-            buyButton.onClick.AddListener(OnClickBuy);
+            if (item.costType == CurrencyType.LEVEL)
+            {
+                priceText.text = $"{item.levelCost} Level";
+            }
+            else
+            {
+                priceText.text = $"{item.price} Coins";
+            }
         }
     }
 
