@@ -317,9 +317,9 @@ public class Player : Character
 
     public void RestorePlayerData()
     {
-        mainCamera = FindAnyObjectByType<Camera>();
-        cinemachineCamera = FindAnyObjectByType<CinemachineCamera>();
-        cinemachineCamera.Follow = gameObject.transform;
+        mainCamera = FindFirstObjectByType<Camera>();
+        cinemachineCamera = FindFirstObjectByType<CinemachineCamera>();
+        cinemachineCamera.Follow = transform;
 
         coinText = GameObject.Find("CoinCurrencyText").GetComponent<TextMeshProUGUI>();
         levelText = GameObject.Find("LevelCurrencyText").GetComponent<TextMeshProUGUI>();

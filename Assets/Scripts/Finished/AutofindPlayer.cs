@@ -3,11 +3,8 @@ using UnityEngine;
 
 public class AutofindPlayer : MonoBehaviour
 {
-    CinemachineCamera cam;
-
-    private void Awake()
+    private void Start()
     {
-        Player player = FindAnyObjectByType<Player>();
         Player.Instance.RestorePlayerData();
     }
 }
